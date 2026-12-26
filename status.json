@@ -1,0 +1,172 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-26T13:07:57.962932+00:00",
+ "last_run_ok": "2026-12-26T13:07:55.074001+00:00",
+ "level": 0,
+ "active": [],
+ "sources": [
+  {
+   "key": "state_dept.rss",
+   "label": "미 국무부 여행경보",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "state_dept.json",
+   "label": "미 국무부 여행경보 (예비)",
+   "state": "standby",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-11-19T18:37:32.111434+00:00",
+   "relayed": false
+  },
+  {
+   "key": "embassy_kr",
+   "label": "주한미대사관 알림",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": true
+  },
+  {
+   "key": "embassy_kr_all",
+   "label": "주한미대사관 전체 소식",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": true
+  },
+  {
+   "key": "step_mail",
+   "label": "미 대사관 안내 메일",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "mofa_japan",
+   "label": "일본 외무성 해외안전정보",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "safety_kr",
+   "label": "재난문자",
+   "state": "failed",
+   "ok": false,
+   "failures": 1,
+   "last_ok": "2026-12-26T12:37:33.662487+00:00",
+   "relayed": false
+  },
+  {
+   "key": "fx_frankfurter",
+   "label": "원/달러 환율",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "uk_fcdo",
+   "label": "영국 외무부 여행경보",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "ca_travel",
+   "label": "캐나다 정부 여행경보",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "de_aa",
+   "label": "독일 외무부 여행경보",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "war_gov_releases",
+   "label": "미 국방부 보도자료",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "dvids_usfk",
+   "label": "주한미군 (DVIDS)",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "dvids_8th_army",
+   "label": "미 8군 (DVIDS)",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "dvids_2id",
+   "label": "미 2사단 (DVIDS)",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": false
+  },
+  {
+   "key": "state_press",
+   "label": "미 국무부 보도자료",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": true
+  },
+  {
+   "key": "state_eap",
+   "label": "미 국무부 동아시아·태평양",
+   "state": "ok",
+   "ok": true,
+   "failures": 0,
+   "last_ok": "2026-12-26T13:07:34.113512+00:00",
+   "relayed": true
+  }
+ ],
+ "degraded": [
+  "재난문자"
+ ],
+ "checks": {
+  "runs_24h": 54,
+  "news_24h": 104,
+  "civil_24h": 201
+ },
+ "history": [],
+ "stale_after_min": 90
+}

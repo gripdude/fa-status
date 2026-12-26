@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111314" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="현황">
+<title>현황</title>
+<style>
+/* ---- 디자인 값 (색·간격·글자). 디자인을 다듬을 때 이 두 블록만 바꾸면 된다 ---- */
+:root {
+  --bg: #f3f4f2; --surface: #ffffff; --fg: #17191b; --muted: #565b60; --line: #d8dbd6; --focus: #1a5fb4;
+  --normal-bg: #e3f3e6; --normal-fg: #0d4a1c; --normal-bd: #2e7d43;
+  --t1-bg: #fff4cc; --t1-fg: #4d3800; --t1-bd: #946c00;
+  --t2-bg: #ffe2c7; --t2-fg: #5c2800; --t2-bd: #b35300;
+  --t3-bg: #ffd9d9; --t3-fg: #6b0000; --t3-bd: #b80000;
+  --stale-bg: #e6e6e6; --stale-fg: #262626; --stale-bd: #6b6b6b;
+  --error-bg: #ebe4f5; --error-fg: #2e1a4d; --error-bd: #6a4c9c;
+  --ok: #1e6b33; --fail: #a30000;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --radius: 16px; --col: 640px; --touch: 44px;
+  --bw-normal: 2px; --bw-t1: 2px; --bw-t2: 4px; --bw-t3: 6px;
+  --t-status: 2.5rem; --t-time: 1.25rem; --t-num: 1.5rem; --t-body: 1rem; --t-small: .875rem;
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111314; --surface: #1b1d1f; --fg: #ececec; --muted: #a9adb1; --line: #34383b; --focus: #8ab4f8;
+    --normal-bg: #11301a; --normal-fg: #c9f0d3; --normal-bd: #4caf68;
+    --t1-bg: #3a2f00; --t1-fg: #ffe9a3; --t1-bd: #d9a800;
+    --t2-bg: #3d2000; --t2-fg: #ffd2a8; --t2-bd: #ff8a1f;
+    --t3-bg: #420c0c; --t3-fg: #ffcccc; --t3-bd: #ff5c5c;
+    --stale-bg: #2b2b2b; --stale-fg: #e0e0e0; --stale-bd: #9e9e9e;
+    --error-bg: #2a2140; --error-fg: #e2d6f7; --error-bd: #a88ad6;
+    --ok: #7fd897; --fail: #ff8f8f;
+  }
+}
+
+/* ---- 바탕 ---- */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+  font-size: var(--t-body); line-height: 1.5; word-break: keep-all;
+}
+main, .data {
+  display: flex; flex-direction: column; gap: var(--s5);
+}
+main {
+  max-width: var(--col); margin: 0 auto;
+  padding: max(var(--s4), env(safe-area-inset-top)) max(var(--s4), env(safe-area-inset-right)) 0 max(var(--s4), env(safe-area-inset-left));
+}
+h2 { margin: 0 0 var(--s2); font-size: var(--t-small); font-weight: 600; color: var(--muted); }
+ul, ol, dl { list-style: none; margin: 0; padding: 0; }
+p { margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.num { font-variant-numeric: tabular-nums; }
+.empty { font-size: var(--t-small); color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* ---- 맨 위 상태 블록: 색 + 테두리 굵기·모양 + 아이콘(막대 수)으로 구분 (색 없이도 읽힌다) ---- */
+body { --st-bg: var(--surface); --st-fg: var(--fg); --st-bd: var(--line); --st-bw: 2px; --st-line: solid; }
+.state-normal { --st-bg: var(--normal-bg); --st-fg: var(--normal-fg); --st-bd: var(--normal-bd); --st-bw: var(--bw-normal); }
+/* 평상시지만 일부 출처를 확인하지 못함: 테두리를 점선으로 바꾸고 안내 줄을 보인다 */
+.state-normal.degraded { --st-line: dashed; }
+.state-t1 { --st-bg: var(--t1-bg); --st-fg: var(--t1-fg); --st-bd: var(--t1-bd); --st-bw: var(--bw-t1); }
+.state-t2 { --st-bg: var(--t2-bg); --st-fg: var(--t2-fg); --st-bd: var(--t2-bd); --st-bw: var(--bw-t2); }
+.state-t3 { --st-bg: var(--t3-bg); --st-fg: var(--t3-fg); --st-bd: var(--t3-bd); --st-bw: var(--bw-t3); }
+.state-stale { --st-bg: var(--stale-bg); --st-fg: var(--stale-fg); --st-bd: var(--stale-bd); --st-line: dashed; }
+.state-error { --st-bg: var(--error-bg); --st-fg: var(--error-fg); --st-bd: var(--error-bd); --st-line: dotted; }
+
+.status {
+  display: flex; flex-direction: column; gap: var(--s2); padding: 20px; border-radius: var(--radius);
+  background: var(--st-bg); color: var(--st-fg); border: var(--st-bw) var(--st-line) var(--st-bd);
+}
+.status-icon { height: 40px; display: flex; align-items: center; }
+.status-icon > * { display: none; }
+.state-loading .status-icon { display: none; }
+.state-normal .icon-check, .state-stale .icon-unknown, .state-error .icon-unknown { display: block; }
+.state-t1 .icon-tier, .state-t2 .icon-tier, .state-t3 .icon-tier { display: flex; }
+.icon-tier { gap: 6px; align-items: center; }
+.icon-tier i { width: 44px; height: 14px; border-radius: 4px; border: 2px solid; }
+.state-t1 .icon-tier i:nth-child(-n+1),
+.state-t2 .icon-tier i:nth-child(-n+2),
+.state-t3 .icon-tier i:nth-child(-n+3) { background: currentColor; }
+.icon-tier b { margin-left: var(--s2); font-size: var(--t-small); font-weight: 700; }
+.status-label { margin: 0; font-size: var(--t-status); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.status-detail { text-wrap: pretty; }
+.status-warn, .note-box {
+  display: flex; gap: var(--s2); align-items: flex-start; padding: var(--s3); border-radius: 10px;
+  background: var(--surface); color: var(--fg); border: 2px solid; font-weight: 600; text-wrap: pretty;
+}
+.status-warn svg { flex: 0 0 auto; margin-top: 3px; }
+.checked {
+  margin-top: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--st-bd);
+  font-size: var(--t-time); font-weight: 600; text-wrap: balance;
+}
+.checked:empty { display: none; }
+.stale-note { font-size: var(--t-small); font-weight: 600; text-wrap: pretty; margin-bottom: calc(var(--s3) * -1); }
+
+/* ---- 발동 중인 조건 ---- */
+.cond-list { display: flex; flex-direction: column; gap: var(--s3); }
+.cond { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s4); border-width: 2px; }
+.cond.t1 { border-color: var(--t1-bd); }
+.cond.t2 { border-color: var(--t2-bd); border-width: var(--bw-t2); }
+.cond.t3 { border-color: var(--t3-bd); border-width: var(--bw-t3); }
+.cond-title { font-size: 1.0625rem; font-weight: 700; }
+.cond-meta { font-size: var(--t-small); color: var(--muted); }
+.cond-reason { font-size: var(--t-small); overflow-wrap: anywhere; }
+.note-box { margin-top: var(--s2); font-size: var(--t-small); }
+
+/* ---- 최근 24시간 숫자 ---- */
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--s3) 0; }
+.counts div { display: flex; flex-direction: column-reverse; padding: 0 var(--s4); }
+.counts div + div { border-left: 1px solid var(--line); }
+.counts dt { font-size: var(--t-small); color: var(--muted); }
+.counts dd { margin: 0; font-size: var(--t-num); font-weight: 700; line-height: 1.3; }
+
+/* ---- 출처: 문제 있는 곳은 늘 보이게, 나머지는 접어 둔다 ---- */
+.problem-list { padding: 0 var(--s4); margin-bottom: var(--s2); border-width: 2px; border-color: var(--fail); }
+.problem { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) 0; }
+.problem + .problem, .src + .src, .hist + .hist { border-top: 1px solid var(--line); }
+.mark {
+  flex: 0 0 auto; width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center;
+  font-size: .9375rem; font-weight: 800; line-height: 1; color: var(--fail); border: 2px solid;
+}
+.mark-unknown { border-style: dashed; border-radius: 50%; }
+.mark-fail { border-radius: 5px; }
+.problem-name { font-weight: 600; }
+.problem-state { font-size: var(--t-small); font-weight: 700; color: var(--fail); }
+.sources-ok summary {
+  min-height: max(var(--touch), 52px); padding: 0 var(--s4); display: flex; align-items: center; gap: var(--s2);
+  font-weight: 600; cursor: pointer; list-style: none; border-radius: var(--radius);
+}
+.sources-ok summary::-webkit-details-marker { display: none; }
+.sources-ok summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.icon-ok { color: var(--ok); flex: 0 0 auto; }
+.chev { margin-left: auto; color: var(--muted); flex: 0 0 auto; transition: transform .15s; }
+.sources-ok[open] .chev { transform: rotate(180deg); }
+.src-list { padding: 0 var(--s4); }
+.src { display: flex; align-items: baseline; gap: var(--s2); padding: 10px 0; font-size: var(--t-small); }
+.src-name { font-weight: 500; }
+.src-state { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.pill {
+  margin-left: 6px; font-size: .75rem; font-weight: 500; color: var(--muted); border: 1px solid var(--muted);
+  border-radius: 999px; padding: 0 var(--s2); white-space: nowrap;
+}
+
+/* ---- 발동 기록 ---- */
+.hist-list { padding: 0 var(--s4); }
+.hist { padding: var(--s3) 0; }
+.hist-meta { font-size: var(--t-small); color: var(--muted); }
+.hist-title { font-weight: 600; }
+
+/* ---- 아래 안내 ---- */
+footer {
+  max-width: var(--col); margin: var(--s5) auto 0; font-size: var(--t-small); color: var(--muted);
+  padding: var(--s4) max(var(--s4), env(safe-area-inset-right)) max(var(--s6), env(safe-area-inset-bottom)) max(var(--s4), env(safe-area-inset-left));
+}
+footer p { text-wrap: pretty; }
+footer p:first-child { border-top: 1px solid var(--line); padding-top: var(--s4); }
+footer p + p { padding-top: var(--s1); }
+
+@media (min-width: 700px) {
+  main { padding-top: max(var(--s6), env(safe-area-inset-top)); }
+  .status { padding: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chev { transition: none; }
+}
+</style>
+</head>
+<body class="state-loading">
+<main>
+  <section id="status" class="status" aria-live="polite" aria-labelledby="status-label">
+    <div class="status-icon" aria-hidden="true">
+      <svg class="icon-check" width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="3"/><path d="M12 20.5l5.5 5.5L28.5 14.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="icon-tier"><i></i><i></i><i></i><b id="tier-count" class="num"></b></span>
+      <svg class="icon-unknown" width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5"/><path d="M15.5 16a4.5 4.5 0 1 1 6.6 4c-1.3.7-2.1 1.5-2.1 3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="28.5" r="1.9" fill="currentColor"/></svg>
+    </div>
+    <h1 id="status-label" class="status-label">불러오는 중</h1>
+    <p id="status-detail" class="status-detail"></p>
+    <p id="status-warn" class="status-warn" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="2"/><path d="M5.5 9h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="status-warn-text"></span></p>
+    <p id="checked" class="checked num"></p>
+  </section>
+
+  <div id="data" class="data" hidden>
+    <p id="stale-note" class="stale-note" hidden>아래는 마지막으로 받은 자료입니다. 지금과 다를 수 있습니다.</p>
+
+    <section id="active-section" aria-labelledby="h-active" hidden>
+      <h2 id="h-active">발동 중인 조건</h2>
+      <ul id="active-list" class="cond-list"></ul>
+    </section>
+
+    <section aria-labelledby="h-checks">
+      <h2 id="h-checks">최근 24시간 감시</h2>
+      <dl class="counts card">
+        <div><dt>실행</dt><dd id="c-runs" class="num">-</dd></div>
+        <div><dt>확인한 기사</dt><dd id="c-news" class="num">-</dd></div>
+        <div><dt>재난문자</dt><dd id="c-civil" class="num">-</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="h-sources">
+      <h2 id="h-sources">출처</h2>
+      <ul id="problem-list" class="problem-list card" hidden></ul>
+      <details id="ok-sources" class="sources-ok card" hidden>
+        <summary class="num"><svg class="icon-ok" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="ok-summary"></span><svg class="chev" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <ul id="source-list" class="src-list"></ul>
+      </details>
+      <p id="source-empty" class="empty" hidden>기록 없음</p>
+    </section>
+
+    <section aria-labelledby="h-history">
+      <h2 id="h-history">최근 90일 발동 기록</h2>
+      <ol id="history-list" class="hist-list card"></ol>
+      <p id="history-empty" class="empty" hidden>최근 90일 발동 없음</p>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>자동 감시가 마지막으로 확인한 단계와 출처 상태를 보여 줍니다.</p>
+  <p>공식 경보를 대신하지 않습니다. 실제 경보는 재난문자와 사이렌을 따르세요.</p>
+</footer>
+
+<script id="status-logic">
+"use strict";
+// 판단 로직만 둔다 (화면·네트워크 접근 없음). tests/test_site_logic.py가 Node.js로 이 블록을 실행해 검사한다.
+// 시각은 모두 밀리초 숫자로 받는다. "지금"은 부르는 쪽이 서버 시계 기준으로 넘긴다.
+
+const SCHEMA = 1;
+const DEFAULT_STALE_MIN = 90;
+const FUTURE_TOLERANCE_MS = 5 * 60 * 1000; // 자료 시각이 지금보다 이만큼 넘게 앞서면 시계를 믿을 수 없다
+// family_alert/templates.py TIER_TITLE과 같아야 한다 (tests/test_site.py가 대조)
+const TIER_TITLE = {
+  1: "Tier 1 · 구조 변화",
+  2: "Tier 2 · 공식 기관의 실제 이동",
+  3: "Tier 3 · 개전",
+};
+const KIND_LABEL = { fire: "발동", clear: "해제", correction: "정정" };
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+// ISO 문자열 → 밀리초. 문자열이 아니거나 읽을 수 없으면 null
+function parseTime(v) {
+  if (typeof v !== "string" || v === "") return null;
+  const t = Date.parse(v);
+  return isNaN(t) ? null : t;
+}
+
+// 보는 사람의 현지 시각. 오늘이면 HH:MM, 아니면 M월 D일 HH:MM
+function fmtTime(ms, now) {
+  const d = new Date(ms), n = new Date(now);
+  const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const sameDay = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  return sameDay ? hm : (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + hm;
+}
+
+function fmtDateTime(iso) {
+  const t = parseTime(iso);
+  if (t === null) return "-";
+  const d = new Date(t);
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+// min이 음수면 허용 범위(5분) 안에서 자료 시각이 조금 앞선 것이다 → "방금"으로 적는다
+function fmtAgo(min) {
+  if (min < 1) return "방금";
+  if (min < 60) return min + "분 전";
+  if (min < 48 * 60) return Math.floor(min / 60) + "시간 " + (min % 60) + "분 전";
+  return Math.floor(min / 1440) + "일 전";
+}
+
+function levelName(level) {
+  return level > 0 ? (TIER_TITLE[level] || "Tier " + level) : "평상시";
+}
+
+// 응답의 Date 헤더(서버 시계)와 기기 시계의 차이. 헤더가 없거나 읽을 수 없으면 0 (기기 시계 사용)
+function clockOffset(dateHeader, deviceMs) {
+  const t = typeof dateHeader === "string" ? Date.parse(dateHeader) : NaN;
+  return isNaN(t) ? 0 : t - deviceMs;
+}
+
+function serverNow(deviceNow, dateHeader, deviceAtFetch) {
+  return deviceNow + clockOffset(dateHeader, deviceAtFetch);
+}
+
+// 맨 위 상태 블록. d: status.json, now: 서버 기준 지금(ms), loadFailed: 마지막 읽기 실패 여부
+// → { cls: body에 붙일 클래스(공백 구분), label, detail, checked, warn }
+function decideStatus(d, now, loadFailed) {
+  const r = (cls, label, detail, checked, warn) => ({ cls, label, detail: detail || "", checked: checked || "", warn: warn || "" });
+  if (!d || typeof d !== "object") {
+    return r("state-error", "자료를 읽지 못했습니다", "잠시 뒤 다시 읽습니다. 계속되면 감시 시스템을 확인해야 합니다.");
+  }
+  if (d.schema !== SCHEMA || typeof d.level !== "number" || !Number.isFinite(d.level)) {
+    return r("state-error", "자료 형식이 맞지 않습니다", "잠시 뒤 다시 읽습니다. 계속되면 감시 시스템을 확인해야 합니다.");
+  }
+  // 신선도는 "감시가 실제로 돌았는가"로 본다: 마지막 정상 실행 시각, 없으면 자료 작성 시각
+  const gen = parseTime(d.generated_at);
+  const ran = d.last_run_ok === undefined || d.last_run_ok === null ? gen : parseTime(d.last_run_ok);
+  if (gen === null || ran === null || gen - now > FUTURE_TOLERANCE_MS || ran - now > FUTURE_TOLERANCE_MS) {
+    // 시각을 믿을 수 없으면 평상시도, 단계도 지금 상태로 보여주지 않는다
+    return r("state-error", "시각을 확인할 수 없습니다", "기기 시계를 확인하세요. 잠시 뒤 다시 읽습니다.");
+  }
+  const age = Math.floor((now - ran) / 60000);
+  const staleAfter = typeof d.stale_after_min === "number" ? d.stale_after_min : DEFAULT_STALE_MIN;
+  const at = fmtTime(ran, now);
+  const checked = "마지막 확인 " + at + " (" + fmtAgo(age) + ")";
+  const active = Array.isArray(d.active) ? d.active : [];
+  if (loadFailed) {
+    return r("state-error", "자료를 읽지 못했습니다",
+      "마지막으로 읽은 상태: " + levelName(d.level) + " (" + at + " 기준). 잠시 뒤 다시 읽습니다.", checked);
+  }
+  if (age > staleAfter) {
+    return r("state-stale", "확인 끊김",
+      "마지막으로 확인된 상태는 " + levelName(d.level) + "였습니다 (" + at + "). 그 뒤 " + fmtAgo(age).replace(" 전", "") +
+      " 동안 갱신이 없습니다. 지금 상태는 알 수 없습니다.", checked);
+  }
+  if (d.level > 0) {
+    const notes = active.filter((a) => a && typeof a.note === "string" && a.note).length;
+    return r("state-t" + Math.min(3, Math.max(1, Math.floor(d.level))), levelName(d.level),
+      "발동 중인 조건 " + active.length + "건." + (notes ? " 정정 문자 수신 " + notes + "건." : "") + " 아래 목록을 확인하세요.",
+      checked);
+  }
+  const degraded = Array.isArray(d.degraded) ? d.degraded.filter((x) => typeof x === "string" && x) : [];
+  if (degraded.length > 0) {
+    return r("state-normal degraded", "평상시", "발동 중인 조건이 없습니다.", checked,
+      "일부 출처 확인 불가: " + degraded.join(", "));
+  }
+  return r("state-normal", "평상시", "발동 중인 조건이 없습니다.", checked);
+}
+
+// 출처 한 줄의 상태 글자. state가 없는 옛 자료는 ok 값으로 판단한다
+function sourceStatus(s, now) {
+  const state = typeof s.state === "string" ? s.state : (s.ok ? "ok" : "failed");
+  if (state === "ok") return { cls: "ok", text: "정상" };
+  if (state === "standby") return { cls: "standby", text: "예비 (필요할 때만 확인)" };
+  if (state === "failed") {
+    const f = typeof s.failures === "number" ? s.failures : 0;
+    return { cls: "fail", text: "실패" + (f ? " (연속 " + f + "회)" : "") };
+  }
+  const t = parseTime(s.last_ok);
+  return { cls: "unknown", text: "미확인 (" + (t === null ? "성공 기록 없음" : "마지막 성공 " + fmtTime(t, now)) + ")" };
+}
+</script>
+
+<script>
+"use strict";
+// 화면 그리기만 한다. 판단은 위 status-logic 블록이 한다. 모든 글자는 textContent로 넣는다 (JSON 내용을 HTML로 해석하지 않음).
+
+const RELOAD_MS = 5 * 60 * 1000;
+const TICK_MS = 30 * 1000;
+const STATE_CLASSES = ["state-loading", "state-normal", "state-t1", "state-t2", "state-t3", "state-stale", "state-error", "degraded"];
+
+let data = null;        // 마지막으로 읽은 status.json
+let loadFailed = false; // 마지막 읽기가 실패했는지
+let sampleClock = null; // 로컬 미리보기에서만 쓰는 고정 시계
+let serverOffset = 0;   // 서버 시계 - 기기 시계 (ms). 기기 시계가 틀려도 신선도를 바르게 잰다
+
+function isLocal() {
+  return location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+}
+
+// ?src=sample/t3.json 은 로컬에서 열었을 때만 받는다 (공개 주소는 항상 status.json)
+function sourceUrl() {
+  const src = new URLSearchParams(location.search).get("src");
+  if (isLocal() && src && /^[\w-]+(\/[\w-]+)*\.json$/.test(src)) return src;
+  return "status.json";
+}
+
+function nowMs() {
+  return sampleClock !== null ? sampleClock : Date.now() + serverOffset;
+}
+
+function $(id) { return document.getElementById(id); }
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+
+function setState(cls) {
+  document.body.classList.remove(...STATE_CLASSES);
+  document.body.classList.add(...cls.split(" "));
+}
+
+// 짧은 시각: 오늘이면 HH:MM, 아니면 M월 D일 HH:MM. 읽을 수 없으면 null
+function shortTime(iso, now) {
+  const t = parseTime(iso);
+  return t === null ? null : fmtTime(t, now);
+}
+
+function tierShort(tier) { return "Tier " + tier; }
+
+// ---- 맨 위 상태 블록 (30초마다 다시 그린다) ----
+function renderStatus() {
+  const v = decideStatus(data, nowMs(), loadFailed);
+  setState(v.cls);
+  const tier = /state-t(\d)/.exec(v.cls);
+  $("tier-count").textContent = tier ? tier[1] + " / 3" : "";
+  $("status-label").textContent = v.label;
+  $("status-detail").textContent = v.detail;
+  $("status-warn-text").textContent = v.warn;
+  $("status-warn").hidden = !v.warn;
+  $("checked").textContent = v.checked;
+  // 아래 목록은 마지막으로 받은 자료가 있을 때만 보인다. 끊김·오류면 지금과 다를 수 있다고 적는다
+  $("data").hidden = !data;
+  $("stale-note").hidden = !(v.cls.includes("state-stale") || v.cls.includes("state-error"));
+}
+
+// ---- 아래 목록들 (자료를 새로 읽었을 때만 다시 그린다) ----
+function fill(listId, emptyId, items, make) {
+  const list = $(listId);
+  list.replaceChildren(...items.map(make));
+  list.hidden = items.length === 0;
+  if (emptyId) $(emptyId).hidden = items.length > 0;
+}
+
+function renderActive(items) {
+  const now = nowMs();
+  fill("active-list", null, items, (a) => {
+    const li = el("li", "cond card t" + Math.min(3, Math.max(1, Math.floor(Number(a.tier)) || 1)));
+    li.append(el("div", "cond-title", a.title));
+    const since = shortTime(a.since, now);
+    li.append(el("div", "cond-meta num", tierShort(a.tier) + (since ? " · " + since + "부터" : "")));
+    if (a.reason) li.append(el("div", "cond-reason", "근거: " + a.reason));
+    if (a.note) li.append(el("div", "note-box", "참고: " + a.note + ". 이 경보에 대한 정정인지는 받은 재난문자에서 직접 확인하세요."));
+    return li;
+  });
+  $("active-section").hidden = items.length === 0;
+}
+
+function nameWithPill(cls, s) {
+  const name = el("span", cls, s.label);
+  if (s.relayed) name.append(el("span", "pill", "맥 중계"));
+  return name;
+}
+
+function renderSources(items) {
+  const now = nowMs();
+  const rows = items.map((s) => ({ s, st: sourceStatus(s, now) }));
+  const problems = rows.filter((r) => r.st.cls === "fail" || r.st.cls === "unknown");
+  const healthy = rows.filter((r) => r.st.cls === "ok" || r.st.cls === "standby");
+
+  fill("problem-list", null, problems, ({ s, st }) => {
+    const li = el("li", "problem");
+    const unknown = st.cls === "unknown";
+    const mark = el("span", "mark " + (unknown ? "mark-unknown" : "mark-fail"), unknown ? "?" : "×");
+    mark.setAttribute("aria-hidden", "true");
+    const body = el("div");
+    body.append(nameWithPill("problem-name", s));
+    let text = st.text;
+    if (!unknown) {  // 미확인은 상태 글자에 마지막 성공 시각이 이미 있다
+      const last = shortTime(s.last_ok, now);
+      text += last ? " · 마지막 성공 " + last : " · 성공 기록 없음";
+    }
+    body.append(el("div", "problem-state num", text));
+    li.append(mark, body);
+    return li;
+  });
+
+  const okCount = healthy.filter((r) => r.st.cls === "ok").length;
+  const standby = healthy.length - okCount;
+  $("ok-summary").textContent = "정상 " + okCount + "곳" + (standby ? " · 예비 " + standby + "곳" : "");
+  fill("source-list", null, healthy, ({ s, st }) => {
+    const li = el("li", "src");
+    li.append(nameWithPill("src-name", s));
+    const last = shortTime(s.last_ok, now);
+    li.append(el("span", "src-state num", (st.cls === "ok" ? "정상" : "예비") + (last ? " · " + last : "")));
+    return li;
+  });
+  $("ok-sources").hidden = healthy.length === 0;
+  $("source-empty").hidden = items.length > 0;
+  $("h-sources").textContent = items.length ? "출처 " + items.length + "곳" : "출처";
+}
+
+function renderChecks(c) {
+  c = c || {};
+  $("c-runs").textContent = c.runs_24h ?? "-";
+  $("c-news").textContent = c.news_24h ?? "-";
+  $("c-civil").textContent = c.civil_24h ?? "-";
+}
+
+function renderHistory(items) {
+  const now = nowMs();
+  fill("history-list", "history-empty", items, (h) => {
+    const li = el("li", "hist");
+    li.append(el("div", "hist-meta num",
+      (shortTime(h.at, now) || "-") + " · " + (KIND_LABEL[h.kind] || h.kind) + " · " + tierShort(h.tier)));
+    li.append(el("div", "hist-title", h.title));
+    return li;
+  });
+}
+
+function renderAll() {
+  renderStatus();
+  if (!data) return;
+  const arr = (x) => (Array.isArray(x) ? x : []);
+  renderActive(arr(data.active));
+  renderSources(arr(data.sources));
+  renderChecks(data.checks);
+  renderHistory(arr(data.history));
+}
+
+async function load() {
+  try {
+    const r = await fetch(sourceUrl(), { cache: "no-store" });
+    const deviceAt = Date.now();
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (!d || typeof d !== "object" || d.schema !== SCHEMA) throw new Error("schema");
+    // 시각 검사는 decideStatus가 한다 (빠지거나 앞선 시각이면 평상시로 보이지 않음)
+    data = d;
+    loadFailed = false;
+    serverOffset = clockOffset(r.headers.get("Date"), deviceAt);
+    if (isLocal()) {
+      // 로컬 미리보기: ?now= 또는 예시 파일의 sample_now로 시계를 고정한다 (예시가 시간이 지나도 같은 모습)
+      const n = new URLSearchParams(location.search).get("now") || d.sample_now;
+      sampleClock = parseTime(n);
+    }
+  } catch (e) {
+    loadFailed = true;
+  }
+  renderAll();
+}
+
+load();
+setInterval(load, RELOAD_MS);
+setInterval(renderStatus, TICK_MS);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+</script>
+</body>
+</html>
